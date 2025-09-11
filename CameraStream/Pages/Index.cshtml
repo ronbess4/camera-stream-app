@@ -1,0 +1,215 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1>WebCam Streaming Sample Application</h1>
+</div>
+
+
+
+<!-- Unified Camera Interface -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">🎥 Camera Interface</h5>
+                    <div>
+                        <button id="btnOpenCamera" class="btn btn-info" data-state="closed">Open Camera</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <!-- Camera Mode Toggle - Above Video -->
+                        <div class="mb-3">
+                            <div class="btn-group" role="group">
+                                <button id="modeStreaming" class="btn btn-primary active">📹 Stream</button>
+                                <button id="modeDocument" class="btn btn-outline-primary">📄 Document</button>
+                            </div>
+                        </div>
+
+                        <!-- Unified Camera View -->
+                        <div class="camera-container position-relative mb-3" style="max-width: 640px;">
+                            <video id="video" autoplay style="width: 100%; border: 2px solid #ccc; border-radius: 8px; display: none;"></video>
+                            <canvas id="cameraCanvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: none;"></canvas>
+                        </div>
+
+                        <!-- Processing Status - Below Video -->
+                        <div id="cameraStatus" class="mb-3">
+                            <div class="alert alert-info mb-0">
+                                <strong>Status:</strong> <span id="currentStatus">Camera ready</span>
+                            </div>
+                        </div>
+
+                        <!-- Mode-specific Controls -->
+                        <div class="mode-controls mb-4">
+                            <!-- Streaming Mode Controls -->
+                            <div id="streamingControls" class="mode-control active">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-auto">
+                                        <button id="btnConnect" type="button" class="btn btn-success">🔌 Connect WebSocket</button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button id="btnClose" class="btn btn-danger" disabled>❌ Disconnect</button>
+                                    </div>
+                                    <div class="col">
+                                        <input id="server" type="text" class="form-control" placeholder="WebSocket server...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Document Mode Controls -->
+                            <div id="documentControls" class="mode-control" style="display: none;">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-auto">
+                                        <button id="btnToggleDocumentDetection" class="btn btn-success" onclick="toggleDocumentDetection()">🔍 Start Detection</button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button id="btnCaptureDocument" class="btn btn-primary" onclick="captureDocument()" style="display: none;">📷 Capture Document</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Processing Results -->
+                        <div class="processing-results row">
+                            <div class="col-md-6" id="processedImageContainer" style="display: none;">
+                                <h6>Processed Image</h6>
+                                <img id="img" src="" class="img-fluid border rounded">
+                            </div>
+                            <div class="col-md-6" id="documentDetectionContainer" style="display: none;">
+                                <h6>Document Detection</h6>
+                                <img id="imgDocumentDetection" src="" class="img-fluid border rounded">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <!-- Connection Status & Users -->
+                        <div class="card border-secondary mb-3">
+                            <div class="card-header">
+                                <small>Connection & Users</small>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <small><strong>Status:</strong> <span id="lblState">Ready to connect...</span></small>
+                                </div>
+                                <div class="mb-2">
+                                    <small><strong>You:</strong> <span id="lblUser"></span></small>
+                                </div>
+                                <ul id="usersdata" class="list-group list-group-flush">
+                                    <li class="list-group-item px-0 py-1 small">Other Online Users</li>
+                                    <li class="list-group-item user px-0 py-1" data-cid="" data-username="" style="display: none;">
+                                        <a href="#" class="text-decoration-none">
+                                            <div class="username small"></div>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Mode-specific Tips -->
+                        <div class="card border-secondary">
+                            <div class="card-header">
+                                <small id="tipsHeader">Tips</small>
+                            </div>
+                            <div class="card-body">
+                                <!-- Streaming Tips -->
+                                <div id="streamingTips" class="tips-content">
+                                    <ul class="small mb-0">
+                                        <li>Click "Connect WebSocket" to start</li>
+                                        <li>Frames sent for server processing</li>
+                                        <li>Call other users when connected</li>
+                                        <li>Video quality optimized for streaming</li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- Document Tips -->
+                                <div id="documentTips" class="tips-content" style="display: none;">
+                                    <ul class="small mb-0">
+                                        <li>Ensure document is well-lit</li>
+                                        <li>Place on contrasting background</li>
+                                        <li>Keep document flat and stable</li>
+                                        <li>Fill most of the camera view</li>
+                                        <li>Avoid shadows and reflections</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SignalR Stream -->
+                        <div id="signalrStreamContainer" style="display: none;">
+                            <h6 class="mt-3">From Server (SignalR)</h6>
+                            <img id="imgHub" src="" class="img-fluid border rounded">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="callmodal" tabindex="-1" role="dialog" aria-labelledby="callmodaltitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="callmodaltitle">Hello</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="declineCall()" data-dismiss="modal">Decline</button>
+        <button type="button" class="btn btn-primary" onclick="acceptCall()">Accept</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Document Capture Modal -->
+<div class="modal fade" id="documentModal" tabindex="-1" role="dialog" aria-labelledby="documentModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="documentModalTitle">📄 Document Captured</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-4">
+            <h6>Original</h6>
+            <img id="originalDocumentImg" src="" class="img-fluid">
+          </div>
+          <div class="col-md-4">
+            <h6>Corrected</h6>
+            <img id="correctedDocumentImg" src="" class="img-fluid">
+          </div>
+          <div class="col-md-4">
+            <h6>OCR Results</h6>
+            <div id="ocrInfo" class="small mb-2"></div>
+            <textarea id="ocrText" class="form-control" rows="8" placeholder="Extracted text will appear here..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Save Document</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts
+{
+   <script src="~/js/main.js" asp-append-version="true"></script>
+   <script src="~/js/document-detection.js" asp-append-version="true"></script>
+}

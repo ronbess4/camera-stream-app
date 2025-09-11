@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(dotnet clean:*)",
+      "Bash(dotnet build)",
+      "Bash(powershell:*)",
+      "Bash(dotnet run:*)",
+      "Bash(dotnet restore:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
